@@ -3,13 +3,14 @@ import { Newsletter } from "@/components/Newsletter";
 import { ProductCard } from "@/components/ProductCard";
 import { PublicLayout } from "@/components/PublicLayout";
 import { ReelVideo } from "@/components/ReelVideo";
+import { Snowfall } from "@/components/Snowfall";
 import { StickerWall } from "@/components/StickerWall";
 import { Syringe } from "@/components/Syringe";
 import { accentStyle, strainLabel, useReveal, useSiteAccent, useTitle, type CatalogProduct } from "@/lib/catalog";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
-import { groupByLine, LINES } from "@shared/lines";
-import { ArrowRight, ArrowUpRight, FlaskConical, Search } from "lucide-react";
+import { groupByLine, isWinter, lineInfo } from "@shared/lines";
+import { ArrowRight, ArrowUpRight, FlaskConical, Search, Snowflake } from "lucide-react";
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { Link, useLocation } from "wouter";
 
@@ -76,9 +77,16 @@ function Hero({ products }: { products: CatalogProduct[] }) {
   };
 
   if (!current) return <section className="min-h-[90vh]" />;
+  const snowing = isWinter(current.collection);
 
   return (
     <section className="relative overflow-hidden">
+      {/* While a Winter Edition flavour is up, it snows over the hero. */}
+      {snowing && (
+        <div aria-hidden="true" className="fade-in pointer-events-none absolute inset-0 z-[1]">
+          <Snowfall />
+        </div>
+      )}
       {/* Giant outlined name of the flavour, drifting behind the pack */}
       <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[4%] select-none overflow-hidden">
         <p key={current.slug} className="outline-text warp-in whitespace-nowrap text-center text-[clamp(5rem,19vw,17rem)] leading-none opacity-[0.16]">
@@ -98,7 +106,7 @@ function Hero({ products }: { products: CatalogProduct[] }) {
             <span className="inline-block -rotate-2">WICK'D.</span>
           </h1>
           <p className="order-6 mt-6 max-w-md text-white/75 lg:mt-5 lg:text-lg">
-            Four lines, twenty-four flavors and a lab report for every batch. Pick a line, pick a flavor, watch it light up.
+            {groups.length} lines and {products.length} flavors, the new Winter Edition included. Pick a line, pick a flavor, watch it light up.
           </p>
 
           <div ref={tabsRow} role="tablist" aria-label="Product lines" className="no-scrollbar relative order-3 -mx-5 mt-1 flex gap-2 overflow-x-auto px-5 pb-1 lg:mx-0 lg:mt-7 lg:px-0">
@@ -152,8 +160,13 @@ function Hero({ products }: { products: CatalogProduct[] }) {
             <Tilt className="absolute inset-[6%]" max={16}>
               <FloatingPack src={current.imageUrl} alt={`${current.name} ${current.collection}`} eager animKey={current.slug} className="h-full w-full" />
             </Tilt>
-            <span key={current.slug + "-b"} className="badge badge-accent pop-in absolute right-[2%] top-[10%] rotate-6 lg:right-[6%] lg:top-[12%] lg:!text-xs">
-              {strainLabel(current.strain)}
+            <span key={current.slug + "-b"} className="pop-in absolute right-[2%] top-[10%] flex rotate-6 flex-col items-end gap-1.5 lg:right-[6%] lg:top-[12%]">
+              {snowing && (
+                <span className="badge badge-winter lg:!text-xs">
+                  <Snowflake className="h-3 w-3" /> Winter
+                </span>
+              )}
+              <span className="badge badge-accent lg:!text-xs">{strainLabel(current.strain)}</span>
             </span>
             <span className="pop-in absolute bottom-[6%] left-[-4%] -rotate-6 rounded-xl border-[3px] border-black bg-white px-2.5 py-1.5 text-black shadow-[3px_3px_0_#000] lg:bottom-[10%] lg:left-[2%] lg:rounded-2xl lg:px-3 lg:py-2 lg:shadow-[4px_4px_0_#000]" key={current.slug + "-s"}>
               <span className="block font-display text-sm leading-none lg:text-lg">{line?.info?.kind ?? line?.name}</span>
@@ -169,7 +182,7 @@ function Hero({ products }: { products: CatalogProduct[] }) {
 /* ─── The four lines ────────────────────────────────────────────────────── */
 
 function Lines({ products }: { products: CatalogProduct[] }) {
-  const groups = groupByLine(products);
+  const groups = groupByLine(products.filter(p => !isWinter(p.collection)));
   return (
     <section className="container py-24">
       <Heading eyebrow="The lineup" title={<>Four ways<br />to get WICK'D</>} />
@@ -208,12 +221,89 @@ function Lines({ products }: { products: CatalogProduct[] }) {
   );
 }
 
+/* ─── Winter Edition: snow, icicles and the eighteen winter packs ───────── */
+
+function WinterEdition({ products }: { products: CatalogProduct[] }) {
+  const groups = useMemo(() => groupByLine(products.filter(p => isWinter(p.collection))), [products]);
+  const [tab, setTab] = useState(0);
+  if (!groups.length) return null;
+  const g = groups[tab] ?? groups[0];
+  const count = groups.reduce((n, x) => n + x.items.length, 0);
+  return (
+    <section className="relative py-20" style={{ ["--accent" as string]: "#3d8bff" }} aria-labelledby="winter-title">
+      <div className="container">
+        <div className="winter-sky card-sticker relative">
+          <div className="icicles" />
+          <Snowfall className="z-[4]" />
+          <div className="relative z-[3] grid items-center gap-10 px-6 pb-36 pt-16 sm:px-12 sm:pt-20 lg:grid-cols-[0.85fr_1.4fr]">
+            <div className="reveal">
+              <p className="label flex items-center gap-2 text-[#bfe2ff]">
+                <Snowflake className="h-3.5 w-3.5" /> New drop · Limited season
+              </p>
+              <h2 id="winter-title" className="sticker mt-3 text-[clamp(2.8rem,7vw,5.4rem)]">
+                Winter
+                <br />
+                <span className="text-ice [-webkit-text-stroke:0]">Edition</span>
+              </h2>
+              <p className="mt-5 max-w-md text-white/80">
+                {count} flavors dressed for the cold. Indoor Exotic Duo, Diamond Infused Trio and THC Hash Hole tubes in their Winter Edition packs, while the
+                season lasts.
+              </p>
+              <div role="tablist" aria-label="Winter Edition lines" className="no-scrollbar -mx-1 mt-7 flex gap-2 overflow-x-auto px-1 pb-1">
+                {groups.map((x, i) => (
+                  <button key={x.name} role="tab" type="button" aria-selected={i === tab} aria-pressed={i === tab} onClick={() => setTab(i)} className="chip flex-none">
+                    {(x.info?.kind ?? x.name).replace(/^Winter /, "")} <span className="opacity-60">{x.items.length}</span>
+                  </button>
+                ))}
+              </div>
+              <p className="mt-4 text-sm font-bold uppercase tracking-[0.12em] text-white/70">{g.info?.format}</p>
+              <div className="mt-7 flex flex-wrap gap-3">
+                <Link href="/products?edition=winter" className="btn btn-white">
+                  <Snowflake className="h-5 w-5" /> All {count} flavors
+                </Link>
+                <Link href={`/products?line=${g.info?.slug ?? ""}`} className="btn btn-line">
+                  Only {(g.info?.kind ?? g.name).replace(/^Winter /, "")}
+                </Link>
+              </div>
+            </div>
+            <div role="tabpanel" aria-label={g.name} className="grid grid-cols-3 gap-x-3 gap-y-5 sm:gap-x-5 sm:gap-y-12">
+              {g.items.map((p, i) => (
+                <Link
+                  key={p.slug}
+                  href={`/products/${p.slug}`}
+                  style={{ ...accentStyle(p.accentColor), animationDelay: `${i * 70}ms` }}
+                  className={cn(
+                    "pop-in group nebula frost flex flex-col items-center rounded-[22px] border-[3px] border-black px-2 pb-3 pt-4 shadow-[5px_5px_0_#000] transition-transform duration-300 [transition-timing-function:var(--ease-spring)] hover:-translate-y-2 hover:-rotate-2",
+                    i % 2 ? "sm:translate-y-6" : ""
+                  )}
+                >
+                  <img
+                    src={p.imageUrl ?? undefined}
+                    alt={`${p.name} ${p.collection}`}
+                    loading="lazy"
+                    decoding="async"
+                    className="glow-drop h-36 w-auto max-w-full object-contain transition-transform duration-500 [transition-timing-function:var(--ease-spring)] group-hover:-translate-y-1 group-hover:scale-105 sm:h-52 lg:h-56"
+                  />
+                  <p className="strain mt-3 text-center text-[0.72rem] text-white sm:text-sm">{p.name.replace(/^Winter /, "")}</p>
+                  <p className="mt-1 text-[0.6rem] font-bold uppercase tracking-[0.14em] text-white/60">{strainLabel(p.strain)}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+          {/* Snow piled along the bottom, the drifts from the pouch art. */}
+          <div className="clouds z-[5] opacity-95" style={{ ["--cloud" as string]: "#eef7ff" }} />
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* ─── THC Badder: liquid gold ───────────────────────────────────────────── */
 
 function Badder({ products }: { products: CatalogProduct[] }) {
   const badder = products.filter(p => p.collection === "THC Badder");
-  const info = LINES[0];
-  if (!badder.length) return null;
+  const info = lineInfo("THC Badder");
+  if (!badder.length || !info) return null;
   return (
     <section className="relative overflow-hidden py-24" style={{ ["--accent" as string]: "#ffb01f" }}>
       <div aria-hidden="true" className="absolute inset-0 -z-10 bg-[radial-gradient(60%_50%_at_70%_40%,rgba(255,176,31,0.22),transparent_70%)]" />
@@ -425,7 +515,7 @@ export default function Home() {
       <div className="marquee-band -rotate-[1.2deg] py-3">
         <Marquee
           speed={26}
-          items={["THC Badder", "Indoor Exotic Duo", "Diamond Infused Trio", "Hashhole Tubes", "Lab tested"].map(w => (
+          items={["Winter Edition", "THC Badder", "Indoor Exotic Duo", "Diamond Infused Trio", "Hashhole Tubes", "Lab tested"].map(w => (
             <span key={w} className="font-display text-2xl uppercase sm:text-4xl">
               {w}
             </span>
@@ -433,6 +523,7 @@ export default function Home() {
         />
       </div>
 
+      <WinterEdition products={products} />
       <Lines products={products} />
       <Badder products={products} />
       <HashholeBox products={products} />

@@ -34,7 +34,8 @@ function ScrollToTop() {
   // Changing line (/products?line=…) is a new page for the visitor too: a
   // footer or menu link to another line must land at the top, not stay down
   // by the footer. Other filters (type, search) keep the scroll.
-  const line = new URLSearchParams(useSearch()).get("line") ?? "";
+  const params = new URLSearchParams(useSearch());
+  const line = `${params.get("line") ?? ""}|${params.get("edition") ?? ""}`;
 
   useLayoutEffect(() => {
     if ("scrollRestoration" in window.history) {

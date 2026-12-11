@@ -2,14 +2,15 @@ import { AgeGate } from "@/components/AgeGate";
 import { BackToTop } from "@/components/BackToTop";
 import { Logo, Marquee, Spark } from "@/components/Bits";
 import { Newsletter } from "@/components/Newsletter";
+import { Snowfall } from "@/components/Snowfall";
 import { Starfield } from "@/components/Starfield";
 import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { DEFAULT_CONTACT } from "@shared/const";
-import { LINES } from "@shared/lines";
-import { FlaskConical, Instagram, Mail, Menu, Phone, X } from "lucide-react";
+import { CORE_LINES, WINTER_LINES } from "@shared/lines";
+import { FlaskConical, Instagram, Mail, Menu, Phone, Snowflake, X } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
-import { Link, useLocation } from "wouter";
+import { Link, useLocation, useSearch } from "wouter";
 
 const NAV = [
   { href: "/", label: "Home" },
@@ -19,12 +20,16 @@ const NAV = [
   { href: "/contact", label: "Contact" },
 ];
 
+/** All three Winter Edition lines on one Products page. */
+export const WINTER_HREF = "/products?edition=winter";
+
 function isActive(location: string, href: string) {
   return href === "/" ? location === "/" : location.startsWith(href);
 }
 
 function Header() {
   const [location] = useLocation();
+  const onWinter = location === "/products" && new URLSearchParams(useSearch()).get("edition") === "winter";
   const [open, setOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
@@ -76,6 +81,15 @@ function Header() {
             ))}
           </nav>
           <div className="flex items-center gap-2">
+            <Link
+              href={WINTER_HREF}
+              aria-current={onWinter ? "page" : undefined}
+              className="inline-flex items-center gap-1.5 rounded-full border-2 border-black bg-gradient-to-b from-white to-[#d6ecff] px-3.5 py-2.5 text-[0.72rem] font-extrabold uppercase tracking-[0.12em] text-[#0b2a55] shadow-[3px_3px_0_#000] transition-transform hover:-translate-y-0.5 hover:rotate-[-2deg] sm:px-4 sm:text-[0.78rem]"
+            >
+              <Snowflake className="h-4 w-4 spin-slow" />
+              <span className="max-[380px]:sr-only">Winter</span>
+              <span className="hidden xl:inline">Edition</span>
+            </Link>
             <Link href="/lab-reports" className="btn btn-accent hidden !px-5 !py-3 !text-[0.8rem] sm:inline-flex">
               <FlaskConical className="h-4 w-4" />
               Find my batch
@@ -110,9 +124,19 @@ function Header() {
             ))}
           </nav>
           <div className="container pb-10">
-            <p className="label text-white/50">Lines</p>
+            <p className="label flex items-center gap-2 text-[#bfe2ff]">
+              <Snowflake className="h-3.5 w-3.5" /> Winter Edition
+            </p>
             <div className="mt-3 flex flex-wrap gap-2">
-              {LINES.map(l => (
+              {WINTER_LINES.map(l => (
+                <Link key={l.slug} href={`/products?line=${l.slug}`} className="chip">
+                  {l.kind.replace(/^Winter /, "")}
+                </Link>
+              ))}
+            </div>
+            <p className="label mt-6 text-white/50">Lines</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {CORE_LINES.map(l => (
                 <Link key={l.slug} href={`/products?line=${l.slug}`} className="chip">
                   {l.name}
                 </Link>
@@ -131,7 +155,7 @@ function Footer({ footerRef }: { footerRef: RefObject<HTMLElement | null> }) {
     <footer ref={footerRef} className="relative mt-24">
       <div className="marquee-band py-3">
         <Marquee
-          items={["Smooth", "Potent", "Premium", "21+ only", "Lab tested", "Texas compliant"].map(w => (
+          items={["Smooth", "Potent", "Premium", "Winter Edition", "21+ only", "Lab tested", "Texas compliant"].map(w => (
             <span key={w} className="font-display text-2xl uppercase tracking-wide sm:text-3xl">
               {w}
             </span>
@@ -143,7 +167,7 @@ function Footer({ footerRef }: { footerRef: RefObject<HTMLElement | null> }) {
           <div>
             <Logo className="h-auto w-48 -rotate-3" />
             <p className="mt-5 max-w-sm text-white/60">
-              THC Badder, Indoor Exotic Duo, Diamond Infused Trio and Hashhole Tubes. Every batch with its lab report.
+              THC Badder, Indoor Exotic Duo, Diamond Infused Trio and Hashhole Tubes, plus the Winter Edition. Every batch with its lab report.
             </p>
             <Newsletter className="mt-8" />
           </div>
@@ -160,7 +184,12 @@ function Footer({ footerRef }: { footerRef: RefObject<HTMLElement | null> }) {
             </ul>
             <p className="label mt-8 text-white/45">Lines</p>
             <ul className="mt-4 space-y-2.5">
-              {LINES.map(l => (
+              <li>
+                <Link href={WINTER_HREF} className="inline-flex items-center gap-1.5 font-semibold text-[#bfe2ff] transition-colors hover:text-white">
+                  <Snowflake className="h-3.5 w-3.5" /> Winter Edition
+                </Link>
+              </li>
+              {CORE_LINES.map(l => (
                 <li key={l.slug}>
                   <Link href={`/products?line=${l.slug}`} className="text-white/70 transition-colors hover:text-white">
                     {l.name}
@@ -222,7 +251,7 @@ function Footer({ footerRef }: { footerRef: RefObject<HTMLElement | null> }) {
   );
 }
 
-export function PublicLayout({ children }: { children: ReactNode }) {
+export function PublicLayout({ children, snow }: { children: ReactNode; /** Snow over the whole page (Winter Edition pages). */ snow?: boolean }) {
   const footerRef = useRef<HTMLElement | null>(null);
   return (
     <div className="relative flex min-h-screen flex-col">
@@ -230,6 +259,7 @@ export function PublicLayout({ children }: { children: ReactNode }) {
         Skip to content
       </a>
       <Starfield />
+      {snow && <Snowfall fixed />}
       <Header />
       <main id="main" className="flex-1">
         {children}

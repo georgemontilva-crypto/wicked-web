@@ -14,9 +14,41 @@ export type LineInfo = {
   /** One word for the badge on cards. */
   kind: string;
   blurb: string;
+  /**
+   * Seasonal lines. The site shows them first, with snow falling, and groups
+   * them under "Winter Edition" in the filters and on the home page.
+   */
+  season?: "winter";
 };
 
 export const LINES: LineInfo[] = [
+  {
+    name: "Winter Edition Duo",
+    slug: "winter-edition-duo",
+    format: "2 pre-rolls per pouch, 2.0G each",
+    kind: "Winter Duo",
+    season: "winter",
+    blurb:
+      "Indoor exotic THC pre-rolls in their Winter Edition pouches. Two 2.0-gram pre-rolls to a pouch (4.0 G net), ten pouches to a display.",
+  },
+  {
+    name: "Winter Edition Trio",
+    slug: "winter-edition-trio",
+    format: "3 pre-rolls per pouch, 2.0G each",
+    kind: "Winter Trio",
+    season: "winter",
+    blurb:
+      "Diamond infused THC pre-rolls, Winter Edition. Three 2.0-gram pre-rolls to a pouch (6.0 G net), ten pouches to a display.",
+  },
+  {
+    name: "Winter Edition Hash Hole",
+    slug: "winter-edition-hash-hole",
+    format: "THC hash hole, 2.5G per tube",
+    kind: "Winter Hash Hole",
+    season: "winter",
+    blurb:
+      "THC hash holes, Winter Edition. One 2.5-gram pre-roll to a tube, twenty tubes to a display: two flavors per box, ten of each.",
+  },
   {
     name: "THC Badder",
     slug: "thc-badder",
@@ -55,6 +87,15 @@ export function lineInfo(name: string | null | undefined): LineInfo | null {
   if (!name) return null;
   return LINES.find(l => l.name.toLowerCase() === name.toLowerCase()) ?? null;
 }
+
+/** True for a product in one of the Winter Edition lines. */
+export function isWinter(collection: string | null | undefined): boolean {
+  return lineInfo(collection)?.season === "winter";
+}
+
+/** The year-round lines, in site order. */
+export const CORE_LINES = LINES.filter(l => !l.season);
+export const WINTER_LINES = LINES.filter(l => l.season === "winter");
 
 export function lineSlug(name: string | null | undefined): string {
   const known = lineInfo(name);
