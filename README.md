@@ -1,13 +1,14 @@
 # WICK'D — Smooth. Potent. Premium.
 
-Sitio de la marca con sus cuatro líneas (THC Badder, Indoor Exotic Duo, Diamond
-Infused Trio y Hashhole Tubes), los reportes de laboratorio de cada lote y un
-panel para administrarlo todo.
+Sitio de la marca con sus cuatro líneas fijas (THC Badder, Indoor Exotic Duo,
+Diamond Infused Trio y Hashhole Tubes), la **Winter Edition** (Duo, Trio y Hash
+Hole de temporada), los reportes de laboratorio de cada lote y un panel para
+administrarlo todo.
 
 | Ruta | Qué es |
 |---|---|
-| `/` | Home: el sabor elegido pinta todo el sitio, las cuatro líneas, la jeringa de THC Badder que se llena, la caja de Hashhole en 3D, las 24 variedades, buscador de lote y muro de stickers |
-| `/products` | Las 24 variedades, con filtro por línea (`?line=thc-badder`), tipo (`?type=indica`) y búsqueda |
+| `/` | Home: el sabor elegido pinta todo el sitio (nieva mientras está un sabor de invierno), la sección Winter Edition, las cuatro líneas, la jeringa de THC Badder que se llena, la caja de Hashhole en 3D, las 42 variedades, buscador de lote y muro de stickers |
+| `/products` | Las 42 variedades, con filtro por línea (`?line=thc-badder`), Winter Edition (`?edition=winter`), tipo (`?type=indica`) y búsqueda |
 | `/products/:slug` | Una variedad: foto del pouch o tubo y del display, ficha de la etiqueta, reportes y los demás sabores de la línea |
 | `/lab-reports` | Todos los reportes, con búsqueda por lote o sabor (`?q=WCD05252025`) y visor de PDF en la página |
 | `/about` | About Us |
@@ -36,6 +37,12 @@ lo toma a través de la variable CSS `--accent`: el fondo de estrellas
   display de 5 porque es la toma más nítida, y la segunda es el pouch.
 - Caja de Hashhole 3D: `client/public/models/hashhole-box.glb`. Siempre mira de
   frente: se balancea sola y al arrastrarla gira un poco y vuelve.
+- Winter Edition: nieve en canvas (`Snowfall.tsx`: copos en tres
+  profundidades y cristales de seis brazos; el puntero mueve el viento),
+  carámbanos (`brand/icicles.svg`), vidrio escarchado en las tarjetas
+  (`.frost`) y montículos de nieve al pie de la sección. Nieva en toda la
+  página de un sabor de invierno y en `/products?edition=winter`. Las líneas de
+  temporada llevan `season: "winter"` en `shared/lines.ts`.
 - Las animaciones se detienen con `prefers-reduced-motion`.
 
 ---
@@ -59,9 +66,20 @@ Sin R2 ni `DATA_DIR` el sitio funciona igual; lo único que no se puede es
 ## Primer arranque
 
 En cada arranque se aplican las migraciones (`server/migrate.ts`). Si la tabla de
-productos está vacía, se cargan solas las **24 variedades** con sus fotos y los
-**18 reportes** de ACS Laboratory (Duo, Trio y Tubes; los de THC Badder se suben
-desde el panel). El seed nunca toca productos que ya existen.
+productos está vacía, se cargan solas las **42 variedades** con sus fotos y los
+**18 reportes** de ACS Laboratory (Duo, Trio y Tubes; los de THC Badder y la
+Winter Edition se suben desde el panel). El seed nunca toca productos que ya
+existen.
+
+### Lanzamientos nuevos (Winter Edition)
+
+Los productos que llegan después del primer deploy van en `DROPS`
+(`server/seed.ts`). En el siguiente arranque se cargan **una sola vez** en la
+base que ya está en producción y quedan marcados en `site_settings`
+(`seed:winter-edition-2026`), así que un sabor que se borre o despublique desde
+el panel no vuelve. En los logs: `[Seed] Loading drop winter-edition-2026…` y
+`[Seed] Done. 18 product(s) added.` Al terminar la temporada, basta con
+despublicarlos desde **Products**.
 
 Si la base es la del sitio anterior de WICK'D (tablas `wickd_*`), en ese primer
 arranque se copian también sus **mensajes** y **suscriptores**. Las tablas viejas
@@ -141,10 +159,11 @@ Commitear el `.sql` con el cambio; el siguiente deploy lo aplica solo.
 
 | | |
 |---|---|
-| `client/public/products/` | 48 fotos recortadas (24 principales + 24 displays) |
+| `client/public/products/` | 72 fotos recortadas (42 principales + 30 displays; la Winter Edition Duo y Trio solo trae el pouch) |
 | `client/public/coa/` | Los 18 PDF de ACS Laboratory |
 | `client/public/brand/` | Logo SVG, favicons, sellos, borde rasgado |
 | `client/src/index.css` | Sistema visual |
-| `shared/lines.ts` | Las cuatro líneas: orden, formato y texto |
-| `server/seed.ts` | Las 24 variedades y los 18 reportes |
+| `shared/lines.ts` | Las siete líneas: orden, formato, texto y temporada |
+| `server/seed.ts` | Las 42 variedades, los lanzamientos (`DROPS`) y los 18 reportes |
+| `client/src/components/Snowfall.tsx` | La nieve de la Winter Edition |
 | `drizzle/schema.ts` | Tablas |

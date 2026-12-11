@@ -1,7 +1,7 @@
 import { accentStyle, strainLabel, type CatalogProduct } from "@/lib/catalog";
 import { cn } from "@/lib/utils";
 import { lineInfo } from "@shared/lines";
-import { FlaskConical } from "lucide-react";
+import { FlaskConical, Snowflake } from "lucide-react";
 import { Link } from "wouter";
 
 /**
@@ -11,17 +11,26 @@ import { Link } from "wouter";
  */
 export function ProductCard({ product, className, eager }: { product: CatalogProduct; className?: string; eager?: boolean }) {
   const info = lineInfo(product.collection);
+  const winter = info?.season === "winter";
   return (
     <Link
       href={`/products/${product.slug}`}
       style={accentStyle(product.accentColor)}
       className={cn(
+        winter && "frost",
         "group card-sticker nebula relative flex flex-col overflow-hidden transition-[transform,box-shadow] duration-300 [transition-timing-function:var(--ease-spring)] hover:-translate-y-1.5 hover:-rotate-[0.6deg] hover:shadow-[9px_10px_0_#000]",
         className
       )}
     >
       <div className="flex items-start justify-between gap-2 p-4">
-        <span className="badge">{info?.kind ?? product.collection}</span>
+        <span className="flex flex-wrap gap-1.5">
+          {winter && (
+            <span className="badge badge-winter">
+              <Snowflake className="h-3 w-3" /> Winter
+            </span>
+          )}
+          <span className="badge">{winter ? info?.kind.replace(/^Winter /, "") : (info?.kind ?? product.collection)}</span>
+        </span>
         {product.reportCount > 0 && (
           <span className="badge badge-accent" title="Lab report available">
             <FlaskConical className="h-3 w-3" /> COA

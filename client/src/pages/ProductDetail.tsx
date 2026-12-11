@@ -7,7 +7,7 @@ import { trpc } from "@/lib/trpc";
 import { cn } from "@/lib/utils";
 import { parseFacts } from "@shared/const";
 import { lineInfo, lineSlug } from "@shared/lines";
-import { ArrowLeft, ArrowRight, FileText, FlaskConical, Mail } from "lucide-react";
+import { ArrowLeft, ArrowRight, FileText, FlaskConical, Mail, Snowflake } from "lucide-react";
 import { useState } from "react";
 import { Link, useParams } from "wouter";
 
@@ -47,6 +47,7 @@ export default function ProductDetail() {
   }
 
   const info = lineInfo(p.collection);
+  const winter = info?.season === "winter";
   const siblings = all.filter(o => o.collection === p.collection);
   const at = siblings.findIndex(o => o.slug === p.slug);
   const prev = siblings[(at - 1 + siblings.length) % siblings.length];
@@ -56,10 +57,10 @@ export default function ProductDetail() {
   const img = view === "display" && p.altImageUrl ? p.altImageUrl : p.imageUrl;
   // THC Badder leads with its 5-pack display (the sharper shot); the rest lead with the pouch or tube.
   const photoLabels =
-    p.collection === "THC Badder" ? ["Display", "Pouch"] : [p.collection === "Hashhole Tubes" ? "Tube" : "Pouch", "Display"];
+    p.collection === "THC Badder" ? ["Display", "Pouch"] : [/hash ?hole/i.test(p.collection ?? "") ? "Tube" : "Pouch", "Display"];
 
   return (
-    <PublicLayout>
+    <PublicLayout snow={winter}>
       <section className="relative overflow-hidden">
         <div aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-6 select-none overflow-hidden">
           <p key={p.slug} className="outline-text warp-in whitespace-nowrap text-center text-[clamp(5rem,18vw,16rem)] leading-none opacity-40">
@@ -99,6 +100,11 @@ export default function ProductDetail() {
 
             <div>
               <div className="flex flex-wrap items-center gap-2">
+                {winter && (
+                  <Link href="/products?edition=winter" className="badge badge-winter">
+                    <Snowflake className="h-3 w-3" /> Winter Edition
+                  </Link>
+                )}
                 <span className="badge">{p.collection}</span>
                 {p.strain && <span className="badge badge-accent">{strainLabel(p.strain)}</span>}
               </div>
